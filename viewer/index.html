@@ -35,6 +35,11 @@ function library(){
 function route(){
   const p=new URLSearchParams(location.hash.slice(1));
   const d=issues.find(v=>v.id===p.get('issue'));
+  if(d?.numberedDeck){
+    const slide=Math.max(1,Math.min(d.slides.length,Number.parseInt(p.get('slide'),10)||1));
+    location.replace(d.file+'#s-'+slide);
+    return;
+  }
   el('reader').hidden=!d;el('library').hidden=!!d;
   if(!d){active=null;document.title='국방 AI 주간 브리핑';return}
   if(active!==d){
