@@ -19,6 +19,8 @@ class StaticBrief(HTMLParser):
         self.sections = []
         self.heading = ''
         self.in_title = False
+        self.deck_meta = {}
+        self.deck_slides = []
         self.ignored = None
         self.parts = []
         self.lines = []
@@ -39,6 +41,14 @@ class StaticBrief(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if self.ignored:
             return
+        fields = dict(attrs)
+        if tag == 'html' and fields.get('data-deck') == 'numbered':
+            self.deck_meta = fields
+        if self.deck_meta and tag == 'section' and 'slide' in fields.get('class', '').split():
+            number = len(self.deck_slides) + 1
+            if fields.get('id') != f's-{number}':
+                raise ValueError(f'번호형 슬라이드의 앵커를 확인하세요: s-{number}')
+            self.deck_slides.append(dict(title=fields.get('aria-label', str(number))))
         if tag in ('script', 'style', 'noscript', 'template', 'svg'):
             self.ignored = tag
         elif tag == 'title':
@@ -109,12 +119,17 @@ def read_issue(path):
         title = doc.title.strip() or path.stem
         number = re.search(r'제\s*(\d+)\s*호|issue[-_ ]*(\d+)', title + ' ' + path.name, re.I)
         issue_no = next((n for n in number.groups() if n), '') if number else ''
-        slides = [dict(kind='cover', label='표지', title=title)]
-        slides.extend(dict(kind='list', label='본문', title=heading or title, lines=lines)
-                      for heading, lines in doc.sections if lines or (heading and heading != title))
-        if len(slides) == 1:
-            slides[0]['lead'] = '원본 HTML에서 브리핑을 열 수 있습니다.'
-        issue = dict(title=title, issue=issue_no, date='', author='', scope='', slides=slides)
+        if doc.deck_meta and doc.deck_slides:
+            issue = dict(title=title, issue=doc.deck_meta.get('data-issue', issue_no),
+                         date=doc.deck_meta.get('data-date', ''), scope=doc.deck_meta.get('data-scope', ''),
+                         slides=doc.deck_slides, numberedDeck=True)
+        else:
+            slides = [dict(kind='cover', label='표지', title=title)]
+            slides.extend(dict(kind='list', label='본문', title=heading or title, lines=lines)
+                          for heading, lines in doc.sections if lines or (heading and heading != title))
+            if len(slides) == 1:
+                slides[0]['lead'] = '원본 HTML에서 브리핑을 열 수 있습니다.'
+            issue = dict(title=title, issue=issue_no, date='', author='', scope='', slides=slides)
     issue['file'] = 'briefings/' + quote(path.name)
     issue['id'] = path.name
     return issue
