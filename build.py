@@ -131,6 +131,9 @@ def read_issue(path):
                 slides[0]['lead'] = '원본 HTML에서 브리핑을 열 수 있습니다.'
             issue = dict(title=title, issue=issue_no, date='', author='', scope='', slides=slides)
     issue['file'] = 'briefings/' + quote(path.name)
+    infographic = path.with_name(path.stem + '-infographic.png')
+    if infographic.is_file():
+        issue['infographic'] = 'briefings/' + quote(infographic.name)
     issue['id'] = path.name
     return issue
 
