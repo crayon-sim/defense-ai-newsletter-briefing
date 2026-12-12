@@ -1,4 +1,8 @@
-"""Build a self-contained archive index and retain the original briefing files."""
+"""Build a self-contained archive index and retain the original briefing files.
+
+Optional companions of briefings/issue-NNN.html: issue-NNN-infographic.png and an
+issue-NNN-comic/ folder of page images (with a title.txt caption) are shown as
+slides beside the latest briefing's title."""
 import argparse
 from datetime import date
 from html.parser import HTMLParser
@@ -134,6 +138,13 @@ def read_issue(path):
     infographic = path.with_name(path.stem + '-infographic.png')
     if infographic.is_file():
         issue['infographic'] = 'briefings/' + quote(infographic.name)
+    comic = path.with_name(path.stem + '-comic')
+    if comic.is_dir():
+        pages = sorted(p for p in comic.iterdir() if p.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp'))
+        if pages:
+            issue['comic'] = ['briefings/' + quote(comic.name) + '/' + quote(p.name) for p in pages]
+            title = comic / 'title.txt'
+            issue['comicTitle'] = title.read_text(encoding='utf-8').strip() if title.is_file() else '이번 호 만화'
     issue['id'] = path.name
     return issue
 

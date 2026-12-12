@@ -9,10 +9,22 @@ main{padding:clamp(18px,4vw,46px) 0}.hero,.sheet.cover{position:relative;isolati
 @media(max-width:620px){.entry{grid-template-columns:auto 1fr;gap:4px 12px}.entry small{grid-column:2}.bar{padding:.45rem 0}.bar a{word-break:keep-all}.mark{flex-shrink:0}.tools select{order:3;flex-basis:100%}.hero:after{inset:0 0 0 10%}.sheet{min-height:50vh}.sheet .lead{line-height:1.55}.controls{gap:7px}.controls button{padding:.5rem .8rem}}
 .hero.with-image{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(20px,3vw,42px);padding:clamp(24px,3.5vw,44px)}
 .with-image h1{font-size:clamp(2rem,4vw,3.35rem);max-width:11em}
-.infographic{text-decoration:none;display:block;min-width:0;color:white}
-.infographic img{display:block;width:100%;height:auto;border-radius:6px;background:white}
-.infographic span{display:block;margin-top:.5rem;font-size:.9rem;text-align:right;text-decoration:underline;text-underline-offset:.2em}
-@media(max-width:720px){.hero.with-image{grid-template-columns:1fr}.with-image h1{max-width:none}}
+.showcase{min-width:0;color:white}
+.showcase figure{margin:0}
+.showcase a{display:block;text-decoration:none;color:inherit}
+.showcase img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:6px;background:white}
+.showcase figcaption{display:flex;align-items:center;gap:10px;margin-top:.5rem;font-size:.9rem;color:#d2e8e3}
+.showcase .frame-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.showcase .frame-open{text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
+.showcase .frame-nav{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.showcase .frame-nav button{min-height:0;padding:0;width:30px;height:30px;line-height:1;border-radius:50%;background:#ffffff22;border-color:#ffffff55;color:white;font-size:1.1rem}
+.showcase .frame-nav button:enabled:hover{background:#ffffff3a;filter:none}
+.showcase .frame-nav button:disabled{opacity:.3}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:.55rem;padding:0;list-style:none}
+.dots button{min-height:0;width:9px;height:9px;padding:0;border-radius:50%;border:0;background:#ffffff55}
+.dots button[aria-current="true"]{background:var(--mint)}
+.dots button.comic{border-radius:2px}
+@media(max-width:720px){.hero.with-image{grid-template-columns:1fr}.with-image h1{max-width:none}.showcase figcaption{flex-wrap:wrap}.showcase .frame-label{flex-basis:100%;white-space:normal}}
 </style>
 <header class="mast"><div class="bar"><a class="brand" href="#"><i class="mark" aria-hidden="true"></i>국방 AI 주간 브리핑</a><a class="archive-link" href="https://crayon-sim.github.io/defense-ai-newsletter/index.html">국방 AI 뉴스레터 아카이브</a></div></header>
 <main id="library"></main>
@@ -36,11 +48,39 @@ let active=null, index=0;
 function library(){
   const d=issues[0];
   if(!d){el('library').innerHTML='<h1>주간 브리핑</h1><p>등록된 브리핑이 없습니다.</p>';return}
-  const artwork=d.infographic
-    ? `<a class="infographic" href="${esc(d.infographic)}" target="_blank" rel="noopener"><img src="${esc(d.infographic)}" alt="${esc(nameOf(d))} 국방 AI 뉴스레터 주요 동향 인포그래픽"><span>원본 크기로 보기</span></a>`
+  const frames=[];
+  if(d.infographic)frames.push({src:d.infographic,kind:'infographic',label:nameOf(d)+' 주요 동향 인포그래픽'});
+  (d.comic||[]).forEach((src,i,all)=>frames.push({src,kind:'comic',label:'만화 · '+(d.comicTitle||'이번 호 만화')+' ('+(i+1)+'/'+all.length+')'}));
+  const artwork=frames.length
+    ? `<div class="showcase" aria-label="인포그래픽과 만화"><figure><a id="frameLink" target="_blank" rel="noopener"><img id="frameImg" alt=""></a><figcaption><span class="frame-label" id="frameLabel"></span><a class="frame-open" id="frameOpen" target="_blank" rel="noopener">원본 크기로 보기</a><span class="frame-nav"><button type="button" id="framePrev" aria-label="이전 장">‹</button><span id="frameCount" aria-live="polite"></span><button type="button" id="frameNext" aria-label="다음 장">›</button></span></figcaption></figure>`
+      +(frames.length>1?'<ul class="dots" aria-label="장 선택">'+frames.map((f,i)=>'<li><button type="button" class="'+f.kind+'" data-frame="'+i+'" aria-label="'+esc(f.label)+'"></button></li>').join('')+'</ul>':'')+'</div>'
     : '';
   const hero=`<section class="hero${artwork?' with-image':''}"><div><p class="eyebrow">최신 브리핑 · ${esc(nameOf(d))}</p><h1>${esc(d.title)}</h1><p class="meta">${meta([d.date,d.scope,d.slides.length+'장'])}</p><a class="button primary" href="${esc(ref(d,0))}">슬라이드 보기</a></div>${artwork}</section>`;
   el('library').innerHTML=hero+'<section class="shelf"><h2>호별 브리핑</h2>'+issues.map(v=>'<a class="entry" href="'+esc(ref(v,0))+'"><strong>'+esc(nameOf(v))+'</strong><span>'+esc(v.title)+'</span><small>'+meta([v.date,v.slides.length+'장'])+'</small></a>').join('')+'</section>';
+  if(frames.length)showcase(frames);
+}
+function showcase(frames){
+  let at=0;
+  const img=el('frameImg'),link=el('frameLink'),open=el('frameOpen'),label=el('frameLabel'),count=el('frameCount'),prev=el('framePrev'),next=el('frameNext');
+  const dots=[...document.querySelectorAll('.dots button')];
+  function show(i){
+    at=(i+frames.length)%frames.length;
+    const f=frames[at];
+    img.src=f.src;img.alt=f.label;link.href=f.src;open.href=f.src;label.textContent=f.label;
+    count.textContent=(at+1)+' / '+frames.length;
+    prev.disabled=next.disabled=frames.length<2;
+    dots.forEach((b,j)=>b.setAttribute('aria-current',j===at?'true':'false'));
+    const n=frames[(at+1)%frames.length];if(n&&n!==f)new Image().src=n.src;
+  }
+  prev.onclick=()=>show(at-1);next.onclick=()=>show(at+1);
+  dots.forEach(b=>b.onclick=()=>show(Number(b.dataset.frame)));
+  document.addEventListener('keydown',e=>{
+    if(active||el('library').hidden||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('select,input,textarea'))return;
+    if(e.key==='ArrowLeft'){e.preventDefault();show(at-1)}else if(e.key==='ArrowRight'){e.preventDefault();show(at+1)}
+  });
+  let x0=null;img.addEventListener('pointerdown',e=>{x0=e.clientX});img.addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40){e.preventDefault();show(e.clientX<x0?at+1:at-1)}x0=null});
+  link.addEventListener('click',e=>{if(x0===null&&e.defaultPrevented)e.preventDefault()});
+  show(0);
 }
 function route(){
   const p=new URLSearchParams(location.hash.slice(1));
