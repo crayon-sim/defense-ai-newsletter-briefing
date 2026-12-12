@@ -7,24 +7,25 @@
 .mast{border-bottom:1px solid var(--line);background:#fff}.bar,main{width:min(1120px,92vw);margin:auto}.bar{min-height:60px;display:flex;align-items:center;gap:12px;font-weight:750}.brand{display:flex;align-items:center;gap:12px;text-decoration:none}.mark{display:inline-block;width:20px;height:25px;border-left:5px solid var(--teal);border-right:5px solid var(--teal);transform:skew(-14deg);position:relative}.mark:after{content:"";position:absolute;top:6px;left:2px;width:3px;height:19px;background:var(--teal)}.archive-link{margin-left:auto;color:var(--teal);font-size:.88rem;font-weight:500;text-underline-offset:.2em;text-align:right}
 main{padding:clamp(18px,4vw,46px) 0}.hero,.sheet.cover{position:relative;isolation:isolate;overflow:hidden;color:white;background:linear-gradient(118deg,#112d37,#12454b 65%,#14615a);border-radius:12px}.hero{padding:clamp(26px,6vw,70px)}.hero:after,.cover:after{pointer-events:none;content:"";position:absolute;inset:0 0 0 40%;z-index:-1;background:repeating-radial-gradient(ellipse at 99% 101%,transparent 0 24px,#b4efd51c 25px 26px,transparent 27px 38px);mask-image:linear-gradient(90deg,transparent,black 35%)}.eyebrow{font-weight:750;font-size:.92rem;color:var(--teal);margin:0 0 1.15rem}.hero .eyebrow,.cover .eyebrow{color:var(--mint)}h1,h2,h3,p{margin-top:0}h1,h2,h3{word-break:keep-all;overflow-wrap:anywhere}.hero h1,.cover h1{font-size:clamp(2rem,5.2vw,4rem);line-height:1.14;letter-spacing:-.055em;max-width:16em;margin-bottom:1rem}.hero .button{margin-top:1rem}.meta{color:var(--muted);line-height:1.65}.hero .meta,.cover .meta{color:#d2e8e3}.shelf{margin-top:clamp(32px,6vw,64px)}.shelf h2{font-size:1.4rem}.entry{display:grid;align-items:center;grid-template-columns:minmax(68px,auto) 1fr auto;gap:20px;padding:20px 0;border-top:1px solid var(--line);text-decoration:none}.entry:last-child{border-bottom:1px solid var(--line)}.entry strong{color:var(--teal)}.entry small{font-size:.92rem;color:var(--muted)}.reader{padding-top:16px}.tools,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tools{margin-bottom:12px}.tools select{flex:1;min-width:0;max-width:100%}.sheet{background:#fff;border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:8px;padding:clamp(24px,5vw,64px);min-height:min(59vh,630px);line-height:1.65}.sheet.cover{display:flex;justify-content:center;flex-direction:column;border:0}.sheet h1{font-size:clamp(1.65rem,3.5vw,3rem);letter-spacing:-.045em;line-height:1.25;margin-bottom:1.2rem}.sheet .lead{font-size:clamp(1.13rem,2.2vw,1.55rem);line-height:1.65;max-width:48em}.sheet .cover h1{font-size:3.5rem}.sheet ul{padding-left:1.35em}.sheet li,.pair{margin:.6rem 0}.sheet li::marker{color:var(--teal)}.pair strong{display:block;color:var(--teal)}.sheet details{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1rem}.sheet summary{cursor:pointer;color:var(--teal);font-weight:700}.sheet details h2{margin:1.3rem 0 .45rem;font-size:1.08rem}.controls{padding:12px 0}.controls .count{margin-right:auto;color:var(--muted);font-variant-numeric:tabular-nums}.progress{height:4px;background:#cad8d6;margin-top:16px}.progress i{display:block;height:100%;background:var(--teal)}.note{font-size:.95rem;color:var(--muted)}body:fullscreen{overflow:auto}
 @media(max-width:620px){.entry{grid-template-columns:auto 1fr;gap:4px 12px}.entry small{grid-column:2}.bar{padding:.45rem 0}.bar a{word-break:keep-all}.mark{flex-shrink:0}.tools select{order:3;flex-basis:100%}.hero:after{inset:0 0 0 10%}.sheet{min-height:50vh}.sheet .lead{line-height:1.55}.controls{gap:7px}.controls button{padding:.5rem .8rem}}
-.hero.with-image{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(20px,3vw,42px);padding:clamp(24px,3.5vw,44px)}
-.with-image h1{font-size:clamp(2rem,4vw,3.35rem);max-width:11em}
-.showcase{min-width:0;color:white}
-.showcase figure{margin:0}
-.showcase a{display:block;text-decoration:none;color:inherit}
-.showcase img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:6px;background:white}
-.showcase figcaption{display:flex;align-items:center;gap:10px;margin-top:.5rem;font-size:.9rem;color:#d2e8e3}
-.showcase .frame-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.showcase .frame-open{text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
-.showcase .frame-nav{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.showcase .frame-nav button{min-height:0;padding:0;width:30px;height:30px;line-height:1;border-radius:50%;background:#ffffff22;border-color:#ffffff55;color:white;font-size:1.1rem}
-.showcase .frame-nav button:enabled:hover{background:#ffffff3a;filter:none}
-.showcase .frame-nav button:disabled{opacity:.3}
-.dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:.55rem;padding:0;list-style:none}
-.dots button{min-height:0;width:9px;height:9px;padding:0;border-radius:50%;border:0;background:#ffffff55}
+.hero.quad{overflow:clip;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title info" "deck comic";align-items:start;gap:clamp(18px,2.6vw,34px) clamp(20px,3vw,42px);padding:clamp(24px,3.5vw,44px)}
+.quad .title{grid-area:title;align-self:center}.quad .deck-mini{grid-area:deck}.quad .info{grid-area:info}.quad .comic{grid-area:comic}
+.quad h1{font-size:clamp(1.7rem,3.2vw,2.9rem);max-width:12em;margin-bottom:.8rem}
+.pane{min-width:0;color:white}.pane figure{margin:0}.pane a{color:inherit}
+.pane .screen{position:relative;overflow:clip;border-radius:6px;background:white;box-shadow:0 10px 30px #0006}
+.pane img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:white}
+.pane .caption{display:flex;align-items:center;gap:10px;margin-top:.5rem;font-size:.88rem;color:#d2e8e3}
+.pane .frame-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pane .frame-open{text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
+.pane .frame-nav{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pane .frame-nav button{min-height:0;padding:0;width:30px;height:30px;line-height:1;border-radius:50%;background:#ffffff22;border-color:#ffffff55;color:white;font-size:1.1rem}
+.pane .frame-nav button:enabled:hover{background:#ffffff3a;filter:none}.pane .frame-nav button:disabled{opacity:.3}
+.pane .eyebrow{color:var(--mint);font-size:.8rem;margin:0 0 .5rem}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin:.55rem 0 0;padding:0;list-style:none}
+.dots button{min-height:0;width:9px;height:9px;padding:0;border-radius:2px;border:0;background:#ffffff55}
 .dots button[aria-current="true"]{background:var(--mint)}
-.dots button.comic{border-radius:2px}
-@media(max-width:720px){.hero.with-image{grid-template-columns:1fr}.with-image h1{max-width:none}.showcase figcaption{flex-wrap:wrap}.showcase .frame-label{flex-basis:100%;white-space:normal}}
+.deck-mini .screen{aspect-ratio:16/10}
+.deck-mini iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;background:#e9edeb;transform-origin:0 0;transform:scale(var(--s,.4))}
+@media(max-width:720px){.hero.quad{grid-template-columns:1fr;grid-template-areas:"title" "deck" "info" "comic"}.quad h1{max-width:none}.pane .caption{flex-wrap:wrap}.pane .frame-label{flex-basis:100%;white-space:normal}}
 </style>
 <header class="mast"><div class="bar"><a class="brand" href="#"><i class="mark" aria-hidden="true"></i>국방 AI 주간 브리핑</a><a class="archive-link" href="https://crayon-sim.github.io/defense-ai-newsletter/index.html">국방 AI 뉴스레터 아카이브</a></div></header>
 <main id="library"></main>
@@ -48,21 +49,63 @@ let active=null, index=0;
 function library(){
   const d=issues[0];
   if(!d){el('library').innerHTML='<h1>주간 브리핑</h1><p>등록된 브리핑이 없습니다.</p>';return}
-  const frames=[];
-  if(d.infographic)frames.push({src:d.infographic,kind:'infographic',label:nameOf(d)+' 주요 동향 인포그래픽'});
-  (d.comic||[]).forEach((src,i,all)=>frames.push({src,kind:'comic',label:'만화 · '+(d.comicTitle||'이번 호 만화')+' ('+(i+1)+'/'+all.length+')'}));
-  const artwork=frames.length
-    ? `<div class="showcase" aria-label="인포그래픽과 만화"><figure><a id="frameLink" target="_blank" rel="noopener"><img id="frameImg" alt=""></a><figcaption><span class="frame-label" id="frameLabel"></span><a class="frame-open" id="frameOpen" target="_blank" rel="noopener">원본 크기로 보기</a><span class="frame-nav"><button type="button" id="framePrev" aria-label="이전 장">‹</button><span id="frameCount" aria-live="polite"></span><button type="button" id="frameNext" aria-label="다음 장">›</button></span></figcaption></figure>`
-      +(frames.length>1?'<ul class="dots" aria-label="장 선택">'+frames.map((f,i)=>'<li><button type="button" class="'+f.kind+'" data-frame="'+i+'" aria-label="'+esc(f.label)+'"></button></li>').join('')+'</ul>':'')+'</div>'
+  const rich=d.numberedDeck||d.infographic||d.comic?.length;
+  const title=`<div class="title"><p class="eyebrow">최신 브리핑 · ${esc(nameOf(d))}</p><h1>${esc(d.title)}</h1><p class="meta">${meta([d.date,d.scope,d.slides.length+'장'])}</p>${d.numberedDeck?'':`<a class="button primary" href="${esc(ref(d,0))}">슬라이드 보기</a>`}</div>`;
+  if(!rich){
+    el('library').innerHTML=`<section class="hero">${title}</section>`+shelf();return;
+  }
+  const deck=d.numberedDeck
+    ? `<div class="pane deck-mini"><p class="eyebrow">브리핑 슬라이드</p><div class="screen"><iframe id="deckFrame" title="${esc(nameOf(d))} 브리핑 슬라이드" src="${esc(d.file)}#s-1"></iframe></div><div class="caption"><span class="frame-label" id="deckLabel"></span><a class="frame-open" id="deckOpen" href="${esc(ref(d,0))}">크게 보기</a><span class="frame-nav"><button type="button" id="deckPrev" aria-label="이전 슬라이드">‹</button><span id="deckCount" aria-live="polite"></span><button type="button" id="deckNext" aria-label="다음 슬라이드">›</button></span></div></div>`
     : '';
-  const hero=`<section class="hero${artwork?' with-image':''}"><div><p class="eyebrow">최신 브리핑 · ${esc(nameOf(d))}</p><h1>${esc(d.title)}</h1><p class="meta">${meta([d.date,d.scope,d.slides.length+'장'])}</p><a class="button primary" href="${esc(ref(d,0))}">슬라이드 보기</a></div>${artwork}</section>`;
-  el('library').innerHTML=hero+'<section class="shelf"><h2>호별 브리핑</h2>'+issues.map(v=>'<a class="entry" href="'+esc(ref(v,0))+'"><strong>'+esc(nameOf(v))+'</strong><span>'+esc(v.title)+'</span><small>'+meta([v.date,v.slides.length+'장'])+'</small></a>').join('')+'</section>';
-  if(frames.length)showcase(frames);
+  const info=d.infographic
+    ? `<figure class="pane info"><p class="eyebrow">인포그래픽</p><a class="screen" href="${esc(d.infographic)}" target="_blank" rel="noopener"><img src="${esc(d.infographic)}" alt="${esc(nameOf(d))} 주요 동향 인포그래픽"></a><div class="caption"><span class="frame-label">${esc(nameOf(d))} 주요 동향 인포그래픽</span><a class="frame-open" href="${esc(d.infographic)}" target="_blank" rel="noopener">원본 크기로 보기</a></div></figure>`
+    : '';
+  const pages=(d.comic||[]).map((src,i,all)=>({src,label:(d.comicTitle||'이번 호 만화')+' ('+(i+1)+'/'+all.length+')'}));
+  const comic=pages.length
+    ? `<div class="pane comic" id="comicPane"><p class="eyebrow">만화 · ${esc(d.comicTitle||'이번 호 만화')}</p><a class="screen" id="comicLink" target="_blank" rel="noopener"><img id="comicImg" alt=""></a><div class="caption"><span class="frame-label" id="comicLabel"></span><a class="frame-open" id="comicOpen" target="_blank" rel="noopener">원본 크기로 보기</a><span class="frame-nav"><button type="button" id="comicPrev" aria-label="이전 쪽">‹</button><span id="comicCount" aria-live="polite"></span><button type="button" id="comicNext" aria-label="다음 쪽">›</button></span></div>`
+      +(pages.length>1?'<ul class="dots" aria-label="쪽 선택">'+pages.map((f,i)=>'<li><button type="button" data-frame="'+i+'" aria-label="'+esc(f.label)+'"></button></li>').join('')+'</ul>':'')+'</div>'
+    : '';
+  el('library').innerHTML=`<section class="hero quad">${title}${deck}${info}${comic}</section>`+shelf();
+  if(deck)deckMini(d);
+  if(pages.length)comicStrip(pages);
 }
-function showcase(frames){
+function shelf(){
+  return '<section class="shelf"><h2>호별 브리핑</h2>'+issues.map(v=>'<a class="entry" href="'+esc(ref(v,0))+'"><strong>'+esc(nameOf(v))+'</strong><span>'+esc(v.title)+'</span><small>'+meta([v.date,v.slides.length+'장'])+'</small></a>').join('')+'</section>';
+}
+function deckMini(d){
+  const frame=el('deckFrame'),screen=frame.parentElement,prev=el('deckPrev'),next=el('deckNext'),count=el('deckCount'),label=el('deckLabel'),open=el('deckOpen');
+  const total=d.slides.length;let at=1;
+  const fit=()=>screen.style.setProperty('--s',screen.clientWidth/1280);
+  fit();new ResizeObserver(fit).observe(screen);
+  function paint(){
+    count.textContent=at+' / '+total;prev.disabled=at<=1;next.disabled=at>=total;
+    label.textContent=(d.slides[at-1]?.title||'').replace(/^\d+\.\s*/,'');open.href=ref(d,at-1);
+  }
+  // Changing the fragment would scroll the page and the clipped screen to the anchor,
+  // so update the deck's hash without a navigation and let its hashchange handler draw.
+  function go(n){
+    at=Math.max(1,Math.min(total,n));
+    try{const w=frame.contentWindow;w.history.replaceState(null,'',d.file.split('/').pop()+'#s-'+at);w.dispatchEvent(new w.Event('hashchange'))}
+    catch{frame.src=d.file+'#s-'+at}
+    paint();
+  }
+  // The deck's own buttons still navigate to anchors: undo the scroll that causes and keep the counter in step.
+  // Older browsers without overflow:clip still scroll clipped boxes to an anchor: put them back.
+  for(const box of [screen,screen.closest('.hero')])box.addEventListener('scroll',()=>box.scrollTo(0,0));
+  frame.addEventListener('load',()=>{
+    try{
+      const w=frame.contentWindow;
+      const sync=()=>{const m=w.location.hash.match(/^#s-(\d+)$/);if(m){at=Number(m[1]);paint()}const y=window.scrollY;requestAnimationFrame(()=>{screen.scrollTo(0,0);window.scrollTo(0,y)})};
+      w.addEventListener('hashchange',sync);sync();
+    }catch{}
+  });
+  prev.onclick=()=>go(at-1);next.onclick=()=>go(at+1);
+  paint();
+}
+function comicStrip(frames){
   let at=0;
-  const img=el('frameImg'),link=el('frameLink'),open=el('frameOpen'),label=el('frameLabel'),count=el('frameCount'),prev=el('framePrev'),next=el('frameNext');
-  const dots=[...document.querySelectorAll('.dots button')];
+  const img=el('comicImg'),link=el('comicLink'),open=el('comicOpen'),label=el('comicLabel'),count=el('comicCount'),prev=el('comicPrev'),next=el('comicNext');
+  const dots=[...document.querySelectorAll('#comicPane .dots button')];
   function show(i){
     at=(i+frames.length)%frames.length;
     const f=frames[at];
@@ -74,12 +117,10 @@ function showcase(frames){
   }
   prev.onclick=()=>show(at-1);next.onclick=()=>show(at+1);
   dots.forEach(b=>b.onclick=()=>show(Number(b.dataset.frame)));
-  document.addEventListener('keydown',e=>{
-    if(active||el('library').hidden||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('select,input,textarea'))return;
-    if(e.key==='ArrowLeft'){e.preventDefault();show(at-1)}else if(e.key==='ArrowRight'){e.preventDefault();show(at+1)}
-  });
-  let x0=null;img.addEventListener('pointerdown',e=>{x0=e.clientX});img.addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40){e.preventDefault();show(e.clientX<x0?at+1:at-1)}x0=null});
-  link.addEventListener('click',e=>{if(x0===null&&e.defaultPrevented)e.preventDefault()});
+  let x0=null,moved=false;
+  img.addEventListener('pointerdown',e=>{x0=e.clientX;moved=false});
+  img.addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40){moved=true;show(e.clientX<x0?at+1:at-1)}x0=null});
+  link.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false}});
   show(0);
 }
 function route(){
