@@ -78,6 +78,143 @@ class StaticBrief(HTMLParser):
             self.parts.append(data)
 
 
+class BriefNode:
+    def __init__(self, tag='', attrs=()):
+        self.tag = tag
+        self.attrs = dict(attrs)
+        self.children = []
+        self.parts = []
+
+    def text(self):
+        return ' '.join(' '.join(self.parts + [c.text() for c in self.children]).split())
+
+    def all(self, tag=None, class_name=None):
+        found = []
+        for child in self.children:
+            if (tag is None or child.tag == tag) and (
+                    class_name is None or class_name in child.attrs.get('class', '').split()):
+                found.append(child)
+            found.extend(child.all(tag, class_name))
+        return found
+
+
+class BriefTree(HTMLParser):
+    """Keep the semantic article sections from the expanded weekly brief."""
+    VOID = {'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = BriefNode('root')
+        self.stack = [self.root]
+        self.ignored = None
+
+    def handle_starttag(self, tag, attrs):
+        if self.ignored:
+            return
+        if tag in ('script', 'style', 'noscript', 'template', 'svg'):
+            self.ignored = tag
+            return
+        node = BriefNode(tag, attrs)
+        self.stack[-1].children.append(node)
+        if tag not in self.VOID:
+            self.stack.append(node)
+
+    def handle_endtag(self, tag):
+        if self.ignored:
+            if self.ignored == tag:
+                self.ignored = None
+            return
+        for pos in range(len(self.stack) - 1, 0, -1):
+            if self.stack[pos].tag == tag:
+                del self.stack[pos:]
+                break
+
+    def handle_data(self, data):
+        if not self.ignored:
+            self.stack[-1].parts.append(data)
+
+
+def expanded_brief(source, path):
+    tree = BriefTree()
+    tree.feed(source)
+    root = tree.root
+    groups = [n for n in root.all('section', 'group')]
+    if not groups:
+        return None
+
+    def text(node, tag=None, cls=None, default=''):
+        found = node.all(tag, cls)
+        return found[0].text() if found else default
+
+    h1 = root.all('h1')
+    title = h1[0].text() if h1 else path.stem
+    number = re.search(r'제\s*(\d+)\s*호|issue[-_ ]*(\d+)', title + ' ' + path.name, re.I)
+    issue_no = next((n for n in number.groups() if n), '') if number else ''
+    meta_date = re.search(r'<meta\b[^>]*name=["\']briefing-date["\'][^>]*content=["\']([^"\']+)', source, re.I)
+    if not meta_date:
+        footer = re.search(r'<footer\b[^>]*>(.*?)</footer>', source, re.I | re.S)
+        meta_date = re.search(r'(20\d{2})\.\s*(\d{1,2})\.\s*(\d{1,2})\.', footer.group(1) if footer else '', re.I)
+        if not meta_date:
+            meta_date = re.search(r'(20\d{2})\.\s*(\d{1,2})\.\s*(\d{1,2})\.', source)
+        issue_date = f'{int(meta_date.group(1))}. {int(meta_date.group(2))}. {int(meta_date.group(3))}.' if meta_date else ''
+    else:
+        issue_date = meta_date.group(1)
+
+    slides = [dict(kind='cover', label='표지', title=title, lead=f'제{issue_no}호', note=issue_date)]
+    summary = next((n for n in root.all('section') if n.attrs.get('id') == 'summary'), None)
+    if summary:
+        bluf = summary.all('div', 'bluf')
+        lines = bluf[0].all('li') if bluf else []
+        slides.append(dict(kind='summary', label='주간 요약', title='이번 주 핵심 요지',
+                           lines=[n.text() for n in lines]))
+
+    for group in groups:
+        articles = group.all('details', 'art')
+        names = [text(a, 'span', 'lab') for a in articles]
+        slides.append(dict(kind='group', label='주제 개관', title=text(group, 'h2'),
+                           lead=text(group, 'p'), lines=names))
+        for article in articles:
+            marker = text(article, 'span', 'mark')
+            label = text(article, 'span', 'lab')
+            source_note = text(article, 'span', 'src')
+            details = []
+            for cls, heading in [('trend', '국내외 동향'), ('impl', '우리 군 시사점')]:
+                section = article.all('section', cls)
+                items = section[0].all('li') if section else []
+                details.append([heading, [item.text() for item in items]])
+            chain = article.all('section', 'chain')
+            chain_lines = []
+            if chain:
+                for item in chain[0].all('li'):
+                    cap = text(item, 'span', 'cap')
+                    link = text(item, 'a', 'tt')
+                    if cap or link:
+                        chain_lines.append(' · '.join(x for x in (cap, link) if x))
+            details.append(['아카이브 연계 추이', chain_lines])
+            trendline = article.all('p', 'trendline')
+            details.append(['추이', [trendline[0].text()] if trendline else []])
+            slides.append(dict(kind='article', label=text(group, 'h2'), title=label,
+                               article=int(marker) if marker.isdecimal() else marker,
+                               lead=text(article, 'p', 'one'), note=source_note, detail=details))
+
+    closing = next((n for n in root.all('section') if n.attrs.get('id') == 'closing'), None)
+    if closing:
+        policies = closing.all('ol', 'recs')
+        if policies:
+            slides.append(dict(kind='list', label='종합 브리핑', title='우리 군 정책 과제',
+                               lines=[n.text() for n in policies[0].all('li')]))
+        watches = closing.all('div', 'watch')
+        if watches:
+            pairs = []
+            for item in watches[0].all('li'):
+                time = text(item, 'time')
+                detail = text(item, 'span')
+                pairs.append([time, detail])
+            slides.append(dict(kind='list', label='종합 브리핑', title='주요 일정', pairs=pairs))
+
+    return dict(title=title, issue=issue_no, date=issue_date, author='', scope='', slides=slides)
+
+
 def structured(data):
     meta = data['META']
     groups = data['GROUPS']
@@ -112,6 +249,8 @@ def read_issue(path):
     if isinstance(data, dict) and all(k in data for k in ('META','GROUPS','A','BLUF')):
         issue = structured(data)
     else:
+        issue = expanded_brief(source, path)
+    if issue is None:
         doc = StaticBrief()
         doc.feed(source)
         doc.close()
