@@ -134,6 +134,15 @@ def read_issue(path):
     issue['title'] = re.sub(
         rf'\s*제\s*{re.escape(issue["issue"])}\s*호\s*$', '', issue['title']
     ).strip()
+    if not issue.get('date'):
+        footer = re.search(r'<footer\b[^>]*>(.*?)</footer>', source, re.I | re.S)
+        footer_date = re.search(
+            r'(20\d{2})\.\s*(\d{1,2})\.\s*(\d{1,2})\.',
+            footer.group(1) if footer else '',
+        )
+        if footer_date:
+            year, month, day = map(int, footer_date.groups())
+            issue['date'] = f'{year}. {month}. {day}.'
     infographic = path.with_name(path.stem + '-infographic.png')
     if infographic.is_file():
         issue['infographic'] = 'briefings/' + quote(infographic.name)
