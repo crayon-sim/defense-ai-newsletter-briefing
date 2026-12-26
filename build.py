@@ -150,6 +150,7 @@ def expanded_brief(source, path):
     title = h1[0].text() if h1 else path.stem
     number = re.search(r'제\s*(\d+)\s*호|issue[-_ ]*(\d+)', title + ' ' + path.name, re.I)
     issue_no = next((n for n in number.groups() if n), '') if number else ''
+    issue_no = str(int(issue_no)) if issue_no else ''
     meta_date = re.search(r'<meta\b[^>]*name=["\']briefing-date["\'][^>]*content=["\']([^"\']+)', source, re.I)
     if not meta_date:
         footer = re.search(r'<footer\b[^>]*>(.*?)</footer>', source, re.I | re.S)
