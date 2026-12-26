@@ -286,6 +286,21 @@ def read_issue(path):
     infographic = path.with_name(path.stem + '-infographic.png')
     if infographic.is_file():
         issue['infographic'] = 'briefings/' + quote(infographic.name)
+    comic_meta = path.with_name(path.stem + '-comic.json')
+    if comic_meta.is_file():
+        try:
+            comic = json.loads(comic_meta.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            comic = {}
+        if isinstance(comic, dict):
+            slides = [src for src in comic.get('slides', [])
+                      if isinstance(src, str) and src.startswith('https://lh3.googleusercontent.com/')]
+            title = str(comic.get('title', '')).strip()
+            album = str(comic.get('album', '')).strip()
+            if title and album and slides:
+                issue['comicTitle'] = title
+                issue['comicAlbum'] = album
+                issue['comic'] = slides
     issue['id'] = path.name
     return issue
 
