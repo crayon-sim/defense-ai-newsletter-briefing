@@ -62,12 +62,12 @@ function library(){
     : '';
   const pages=(d.comic||[]).map((src,i,all)=>({src,label:(d.comicTitle||'이번 호 만화')+' ('+(i+1)+'/'+all.length+')'}));
   const comic=pages.length
-    ? `<div class="pane comic" id="comicPane"><p class="eyebrow">만화 · ${esc(d.comicTitle||'이번 호 만화')}</p><a class="screen" id="comicLink" target="_blank" rel="noopener"><img id="comicImg" alt=""></a><div class="caption"><span class="frame-label" id="comicLabel"></span><a class="frame-open" id="comicOpen" target="_blank" rel="noopener">원본 크기로 보기</a><span class="frame-nav"><button type="button" id="comicPrev" aria-label="이전 쪽">‹</button><span id="comicCount" aria-live="polite"></span><button type="button" id="comicNext" aria-label="다음 쪽">›</button></span></div>`
+    ? `<div class="pane comic" id="comicPane"><p class="eyebrow">만화 · ${esc(d.comicTitle||'이번 호 만화')}</p><a class="screen" id="comicLink" target="_blank" rel="noopener"><img id="comicImg" alt=""></a><div class="caption"><span class="frame-label" id="comicLabel"></span><a class="frame-open" id="comicOpen" target="_blank" rel="noopener">크게 보기</a><span class="frame-nav"><button type="button" id="comicPrev" aria-label="이전 쪽">‹</button><span id="comicCount" aria-live="polite"></span><button type="button" id="comicNext" aria-label="다음 쪽">›</button></span></div>`
       +(pages.length>1?'<ul class="dots" aria-label="쪽 선택">'+pages.map((f,i)=>'<li><button type="button" data-frame="'+i+'" aria-label="'+esc(f.label)+'"></button></li>').join('')+'</ul>':'')+'</div>'
     : '';
   el('library').innerHTML=`<section class="hero quad${comic?'':' no-comic'}${deck?'':' no-deck'}">${title}${deck}${info}${comic}</section>`+shelf();
   if(deck)deckMini(d);
-  if(pages.length)comicStrip(pages);
+  if(pages.length)comicStrip(pages,d.comicAlbum);
 }
 function shelf(){
   return '<section class="shelf"><h2>호별 브리핑</h2>'+issues.map(v=>'<a class="entry" href="'+esc(ref(v,0))+'"><strong>'+esc(nameOf(v))+'</strong><span>'+esc(v.title)+'</span><small>'+meta([v.date,v.slides.length+'장'])+'</small></a>').join('')+'</section>';
@@ -102,14 +102,14 @@ function deckMini(d){
   prev.onclick=()=>go(at-1);next.onclick=()=>go(at+1);
   paint();
 }
-function comicStrip(frames){
+function comicStrip(frames,album){
   let at=0;
   const img=el('comicImg'),link=el('comicLink'),open=el('comicOpen'),label=el('comicLabel'),count=el('comicCount'),prev=el('comicPrev'),next=el('comicNext');
   const dots=[...document.querySelectorAll('#comicPane .dots button')];
   function show(i){
     at=(i+frames.length)%frames.length;
     const f=frames[at];
-    img.src=f.src;img.alt=f.label;link.href=f.src;open.href=f.src;label.textContent=f.label;
+    img.src=f.src;img.alt=f.label;link.href=album||f.src;open.href=album||f.src;label.textContent=f.label;
     count.textContent=(at+1)+' / '+frames.length;
     prev.disabled=next.disabled=frames.length<2;
     dots.forEach((b,j)=>b.setAttribute('aria-current',j===at?'true':'false'));
